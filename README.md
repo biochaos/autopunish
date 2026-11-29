@@ -1,5 +1,6 @@
 # AutoPunish
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/biochaos/autopunish/total?color=red)
+![Clones](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fbiochaos%2F9f942439aad712805a9c34b330672f89%2Fraw%2Fbadge.json)
 
 A phpBB extension that automatically punishes users when they accumulate warnings, with configurable punishment tiers and durations.
 
