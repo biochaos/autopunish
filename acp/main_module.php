@@ -368,7 +368,7 @@ class main_module
 	 * under identifiers such as REGISTERED, which the group helper translates.
 	 * Sorted by that display name.
 	 *
-	 * @param bool $punishment_groups_only Leave out the built-in groups that make no sense as a punishment
+	 * @param bool $punishment_groups_only Leave out the built-in groups that make no sense as a punishment, and the open and freely open groups a member can resign from
 	 */
 	private function get_all_groups($db, $punishment_groups_only = false)
 	{
@@ -379,7 +379,7 @@ class main_module
 
 		$groups = [];
 		$sql    = 'SELECT group_id, group_name FROM ' . GROUPS_TABLE
-			. ($punishment_groups_only ? ' WHERE ' . $db->sql_in_set('group_name', tier_manager::UNSUITABLE_GROUPS, true) : '');
+			. ($punishment_groups_only ? ' WHERE ' . $db->sql_in_set('group_name', tier_manager::UNSUITABLE_GROUPS, true) . ' AND ' . $db->sql_in_set('group_type', [GROUP_OPEN, GROUP_FREE], true) : '');
 		$result = $db->sql_query($sql);
 		while ($row = $db->sql_fetchrow($result))
 		{

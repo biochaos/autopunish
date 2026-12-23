@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.2.2 — 2026-12-23
+
+### Fixed
+
+- **A punishment could be escaped by resigning from its group.** The Tiers page offered groups of type *Open* and *Freely open*, which a member can leave in the UCP, so the member left the punishment while it was still recorded as active. These groups are no longer offered, a save that names one is refused, and a tier that already uses one is listed as inactive and not applied. Use a *Closed* or *Hidden* group.
+- **A very long tier broke the punishment on PostgreSQL.** The end time column is a signed 32-bit integer there, so a tier longer than about 11 years overflowed: the moderator got an SQL error and the member was already in the group with no punishment recorded, so nothing would ever remove them. The end time is now capped at January 2038. MySQL was not affected.
+- **A new board could be seeded with the old English notification texts.** `localize_default_tiers` did not depend on `install_default_tiers`, so phpBB could run it first, on the empty table. It and `make_cron_timestamp_dynamic` now depend on the migrations they build on. An upgrade was never affected.
+- **`widen_duration_seconds` had no `revert_schema()`.** It now has an empty one, with the reason in a comment.
+
+### Changed
+
+- The upgrade steps in the README now disable the extension, replace the files and enable it again. Replacing the files under a running extension could show a fatal error on every page until the cache was purged.
+
+### Upgrading
+
+No database changes. Disable the extension, replace the files, enable it again, and purge the cache.
+
 ## 1.2.1 — 2026-11-23
 
 ### Fixed

@@ -44,7 +44,10 @@ class localize_default_tiers extends \phpbb\db\migration\container_aware_migrati
 
 	public static function depends_on()
 	{
-		return ['\biochaos\autopunish\migrations\add_applied_change'];
+		return [
+			'\biochaos\autopunish\migrations\add_applied_change',
+			'\biochaos\autopunish\migrations\install_default_tiers',
+		];
 	}
 
 	public function update_data()

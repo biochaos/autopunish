@@ -47,7 +47,7 @@ class account_manager
 
 		if (!isset($this->group_cache[$group_id]))
 		{
-			$sql    = 'SELECT group_id, group_name FROM ' . GROUPS_TABLE . ' WHERE group_id = ' . $group_id;
+			$sql    = 'SELECT group_id, group_name, group_type FROM ' . GROUPS_TABLE . ' WHERE group_id = ' . $group_id;
 			$result = $this->db->sql_query($sql);
 			$this->group_cache[$group_id] = $this->db->sql_fetchrow($result) ?: false;
 			$this->db->sql_freeresult($result);

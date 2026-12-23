@@ -37,9 +37,12 @@ Enabling installs four example tiers: a 7-day, a 30-day and a 180-day group rest
 
 ## Updating
 
-1. Download the new release and extract it over the existing `ext/biochaos/autopunish/` directory.
-2. If the release notes say it includes a database change, apply it. From the command line, run `php bin/phpbbcli.php db:migrate`. Without shell access, **disable** AutoPunish in the ACP and then **enable** it again — this keeps all data, but do not click *Delete data*. (`php bin/phpbbcli.php extension:enable` does not work for this: it does nothing for an extension that is already enabled.)
-3. Purge the board cache (**ACP → General → Purge the cache**).
+1. **Disable** AutoPunish in the ACP (**Customise → Manage extensions**). Do not click *Delete data*.
+2. Replace the existing `ext/biochaos/autopunish/` directory with the new release.
+3. **Enable** AutoPunish again. This runs any database changes and keeps all data. (Replacing the files first and leaving the extension enabled can make every page of the board show a fatal error until the cache is purged.)
+4. Purge the board cache (**ACP → General → Purge the cache**).
+
+From the command line, you can instead replace the files and run `php bin/phpbbcli.php db:migrate`, then purge the cache. `php bin/phpbbcli.php extension:enable` does nothing for an extension that is already enabled.
 
 ## How it works
 
@@ -88,7 +91,7 @@ Each row defines one punishment tier. The row position is the offense number (1s
 |---|---|
 | Warning threshold (≥) | Minimum active warning count that triggers this tier. |
 | Action | Add to group or deactivate the account. |
-| Group | The group to add the user to (only for the "add to group" action, and required for it: the page will not save a group tier without one). Use a group that AutoPunish alone manages — if another extension also controls its membership, it can re-add users after AutoPunish removes them on expiry. |
+| Group | The group to add the user to (only for the "add to group" action, and required for it: the page will not save a group tier without one). Groups of type *Open* or *Freely open* are not offered, because a member can resign from them in the UCP and so leave the punishment; use a *Closed* or *Hidden* group. Use a group that AutoPunish alone manages — if another extension also controls its membership, it can re-add users after AutoPunish removes them on expiry. |
 | Duration | Length of the punishment in days, weeks, or months (a month is 30 days). Set to 0 for permanent; the longest is 50 years. Not used by "deactivate account", which is always permanent. |
 | Reason | Internal note visible to administrators in the log, up to 255 characters (an `&` counts as five, an emoji as nine). |
 | Notification text | Text sent to the user for this tier, in the bell notification and as the PM/email body. Supports `{USERNAME}`, `{DURATION}`, `{REASON}`, `{OFFENSE_NUMBER}`. Leave it blank to send the built-in text in each user's own language. |
@@ -159,6 +162,23 @@ The group also needs some way into the ACP and the Manage Users page — in prac
 Everything AutoPunish does is written to the admin log (**Maintenance → Admin log**): punishments applied, expired, restarted, escalated and ended early, commutations, dry-run results, retroactive scan totals, users not punished because their tier is inactive or the group could not be joined, and PMs skipped because the sender account is missing. Actions taken from the Manage Users tab are logged under the name of the person who took them.
 
 ## Changelog
+
+### 1.2.2 — 2026-12-23
+
+**Fixed**
+
+- **A punishment could be escaped by resigning from its group.** The Tiers page offered groups of type *Open* and *Freely open*, which a member can leave in the UCP, so the member left the punishment while it was still recorded as active. These groups are no longer offered, a save that names one is refused, and a tier that already uses one is listed as inactive and not applied. Use a *Closed* or *Hidden* group.
+- **A very long tier broke the punishment on PostgreSQL.** The end time column is a signed 32-bit integer there, so a tier longer than about 11 years overflowed: the moderator got an SQL error and the member was already in the group with no punishment recorded, so nothing would ever remove them. The end time is now capped at January 2038. MySQL was not affected.
+- **A new board could be seeded with the old English notification texts.** `localize_default_tiers` did not depend on `install_default_tiers`, so phpBB could run it first, on the empty table. It and `make_cron_timestamp_dynamic` now depend on the migrations they build on. An upgrade was never affected.
+- **`widen_duration_seconds` had no `revert_schema()`.** It now has an empty one, with the reason in a comment.
+
+**Changed**
+
+- The upgrade steps in the README now disable the extension, replace the files and enable it again. Replacing the files under a running extension could show a fatal error on every page until the cache was purged.
+
+**Upgrading**
+
+No database changes. Disable the extension, replace the files, enable it again, and purge the cache.
 
 ### 1.2.1 — 2026-11-23
 

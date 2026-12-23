@@ -34,7 +34,11 @@ class widen_duration_seconds extends \phpbb\db\migration\migration
 		];
 	}
 
-	// There is no revert_schema(): narrowing the column again would fail as soon as
-	// a tier holds a longer duration, and "Delete data" reverts every migration, so
-	// it would then stop half way. The table is dropped by install_schema's revert.
+	// Narrowing the column again would fail as soon as a tier holds a longer
+	// duration, and "Delete data" reverts every migration, so it would then stop
+	// half way. The table is dropped by install_schema's revert, so this does nothing.
+	public function revert_schema()
+	{
+		return [];
+	}
 }

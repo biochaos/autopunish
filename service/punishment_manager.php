@@ -25,6 +25,9 @@ class punishment_manager
 	/** Expired punishments handled per batch. */
 	const EXPIRY_BATCH_SIZE = 100;
 
+	/** The largest end time phpBB's signed 32-bit integer column holds on PostgreSQL (January 2038). */
+	const MAX_END_TIME = 2147483647;
+
 	/** Seconds the expiry task works for before leaving the rest to its next run. */
 	const TIME_BUDGET = 20;
 
@@ -344,7 +347,11 @@ class punishment_manager
 		// still name one: adding someone to Administrators is no punishment.
 		$group = $this->accounts->get_group_row($tier['group_id']);
 
-		return $group !== false && !in_array($group['group_name'], tier_manager::UNSUITABLE_GROUPS, true);
+		// Nor can a group a member may leave in the UCP: they would walk out of
+		// the punishment while it is still recorded as active.
+		return $group !== false
+			&& !in_array($group['group_name'], tier_manager::UNSUITABLE_GROUPS, true)
+			&& !in_array((int) $group['group_type'], [GROUP_OPEN, GROUP_FREE], true);
 	}
 
 	/**
@@ -534,7 +541,7 @@ class punishment_manager
 					$duration = $active['end_time'] - $active['start_time'];
 					$now      = time();
 					$this->db->sql_query('UPDATE ' . $this->punishments_table . '
-						SET start_time = ' . $now . ', end_time = ' . ($now + $duration) . ',
+						SET start_time = ' . $now . ', end_time = ' . min(self::MAX_END_TIME, $now + $duration) . ',
 							trigger_warning_id = ' . $this->get_latest_warning_id($user_id) . '
 						WHERE punishment_id = ' . (int) $active['punishment_id']);
 					$this->log_admin('LOG_AUTOPUNISH_RESTARTED', [$username, $active['offense_number']]);
@@ -610,7 +617,7 @@ class punishment_manager
 		}
 
 		$now      = time();
-		$end_time = ($tier['duration_seconds'] > 0) ? ($now + (int) $tier['duration_seconds']) : 0;
+		$end_time = ($tier['duration_seconds'] > 0) ? min(self::MAX_END_TIME, $now + (int) $tier['duration_seconds']) : 0;
 
 		// Make the change first, so a punishment is only recorded once it has
 		// taken effect, and note whether this punishment made it.

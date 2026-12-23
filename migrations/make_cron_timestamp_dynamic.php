@@ -22,7 +22,10 @@ class make_cron_timestamp_dynamic extends \phpbb\db\migration\container_aware_mi
 {
 	public static function depends_on()
 	{
-		return ['\biochaos\autopunish\migrations\localize_default_tiers'];
+		return [
+			'\biochaos\autopunish\migrations\localize_default_tiers',
+			'\biochaos\autopunish\migrations\install_config',
+		];
 	}
 
 	public function update_data()
