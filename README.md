@@ -163,7 +163,7 @@ Everything AutoPunish does is written to the admin log (**Maintenance → Admin 
 
 ## Changelog
 
-### 1.2.2 — 2026-12-23
+### 1.2.2 — 2027-01-01
 
 **Fixed**
 
