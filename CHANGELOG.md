@@ -11,11 +11,11 @@
 
 ### Changed
 
-- The upgrade steps in the README now disable the extension, replace the files and enable it again. Replacing the files under a running extension could show a fatal error on every page until the cache was purged.
+- The upgrade steps in the README now disable the extension, replace the files, purge the cache and enable it again. Replacing the files under a running extension could show a fatal error on every page until the cache was purged.
 
 ### Upgrading
 
-No database changes. Disable the extension, replace the files, enable it again, and purge the cache.
+No database changes in this release. Disable the extension, replace the files, purge the cache and enable it again. The purge comes before enabling so that an upgrade from an older release does not miss its database changes.
 
 ## 1.2.1 — 2026-11-23
 

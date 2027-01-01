@@ -39,8 +39,10 @@ Enabling installs four example tiers: a 7-day, a 30-day and a 180-day group rest
 
 1. **Disable** AutoPunish in the ACP (**Customise → Manage extensions**). Do not click *Delete data*.
 2. Replace the existing `ext/biochaos/autopunish/` directory with the new release.
-3. **Enable** AutoPunish again. This runs any database changes and keeps all data. (Replacing the files first and leaving the extension enabled can make every page of the board show a fatal error until the cache is purged.)
-4. Purge the board cache (**ACP → General → Purge the cache**).
+3. Purge the board cache (**ACP → General → Purge the cache**). Do not skip this: phpBB caches the list of the extension's migration files, so without it the next step can miss the new database changes without saying so.
+4. **Enable** AutoPunish again. This runs any database changes and keeps all data.
+
+Replacing the files while the extension is still enabled can make every page of the board show a fatal error until the cache is purged.
 
 From the command line, you can instead replace the files and run `php bin/phpbbcli.php db:migrate`, then purge the cache. `php bin/phpbbcli.php extension:enable` does nothing for an extension that is already enabled.
 
@@ -174,11 +176,11 @@ Everything AutoPunish does is written to the admin log (**Maintenance → Admin 
 
 **Changed**
 
-- The upgrade steps in the README now disable the extension, replace the files and enable it again. Replacing the files under a running extension could show a fatal error on every page until the cache was purged.
+- The upgrade steps in the README now disable the extension, replace the files, purge the cache and enable it again. Replacing the files under a running extension could show a fatal error on every page until the cache was purged.
 
 **Upgrading**
 
-No database changes. Disable the extension, replace the files, enable it again, and purge the cache.
+No database changes in this release. Disable the extension, replace the files, purge the cache and enable it again. The purge comes before enabling so that an upgrade from an older release does not miss its database changes.
 
 ### 1.2.1 — 2026-11-23
 
